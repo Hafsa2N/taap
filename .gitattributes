@@ -1,0 +1,11 @@
+# Text files: LF everywhere, so checkouts are identical on every OS.
+* text=auto eol=lf
+
+# Byte-exact files: hashed by the service (manifest.json) or by tests (pre-registrations).
+# Never convert line endings, or integrity checks fail on a fresh clone.
+demo_snapshot/** -text
+docs/prereg_phase4_opportunity.md -text
+docs/protocol_exp_a.md -text
+docs/*.sha256 -text
+*.parquet binary
+*.png binary

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAAP Source Monitor</title>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#1d2327; --muted:#5f6b73; --line:#dcdad3; --soft:#eeece6;
+  --det:#b8420f; --act:#f2c9a0; --quiet:#5f86b0; --nopass:#9aa0a6;
+  --stable:#5b8c6a; --changed:#c0392b; --uncertain:#c9962b;
+  --discrete:#1f7a74; --complex:#7b4fa0; --ambig:#c9962b; --accent:#b8420f; --live:#1f7a74;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#15181b; --panel:#1d2125; --ink:#e7e5df; --muted:#9aa4ab; --line:#30363b; --soft:#262b30; --act:#8a6a4e; --nopass:#6b7176; }}
+:root[data-theme="dark"]{ --bg:#15181b; --panel:#1d2125; --ink:#e7e5df; --muted:#9aa4ab; --line:#30363b; --soft:#262b30; --act:#8a6a4e; --nopass:#6b7176; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:16px 24px 10px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}
+.lede{color:var(--muted);max-width:980px;margin:4px 0 8px}
+.status{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px}
+.badge{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.live{border-color:var(--live);color:var(--live)} .badge.live::before{content:"● ";}
+.badge.real{border-color:var(--discrete);color:var(--discrete)}
+.badge.syn{border-color:var(--changed);color:var(--changed)}
+a{color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:16px 24px}
+@media (max-width:1100px){ main{grid-template-columns:1fr} }
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;display:flex;justify-content:space-between;gap:4px 12px;align-items:center;flex-wrap:wrap}
+.card{min-width:0}
+.full{grid-column:1/-1}
+svg text{fill:var(--muted);font-size:11px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button, select{font:inherit;font-size:12px;padding:4px 11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;cursor:pointer}
+button.on{background:var(--ink);color:var(--panel)}
+button.act{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--soft);vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+#list th{cursor:pointer}
+#list tbody tr{cursor:pointer} #list tbody tr:hover{background:var(--soft)} #list tbody tr.sel{background:var(--soft);outline:2px solid var(--accent)}
+.tablewrap{max-height:240px;overflow:auto;margin-top:10px}
+.q{display:grid;grid-template-columns:26px 1fr;gap:4px 8px;padding:9px 0;border-top:1px solid var(--soft)}
+.q:first-of-type{border-top:0}
+.qn{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--panel);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.qt{font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:13px;margin-top:4px}
+.kv > span:nth-child(odd){color:var(--muted)}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.STABLE{background:var(--stable)} .CHANGED{background:var(--changed)} .UNCERTAIN{background:var(--uncertain)}
+.DISCRETE{background:var(--discrete)} .COMPLEX{background:var(--complex)} .AMBIGUOUS{background:var(--ambig)}
+.ok{color:var(--stable)} .no{color:var(--changed)}
+.note{color:var(--muted);font-size:12px;margin-top:4px}
+.next{border-left:3px solid var(--accent);padding:6px 10px;background:var(--soft);border-radius:4px;margin-top:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media (max-width:1100px){ .grid2{grid-template-columns:1fr} }
+.out{background:var(--soft);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:12.5px;min-height:40px}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.api{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+footer{padding:4px 24px 24px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>TAAP — persistent thermal sources, and when we could not see them</h1>
+  <p class="lede">NASA FIRMS reports hot pixels. TAAP groups them into persistent sources and keeps a ledger of what each satellite
+    <em>could</em> have seen, so that a satellite outage is never read as a shutdown.</p>
+  <div class="status" id="status"><span class="badge">connecting to service…</span></div>
+</header>
+
+<main>
+  <section class="card">
+    <h2><span>Persistent sources over all detections</span><span class="api" id="apiSources"></span></h2>
+    <div class="row" id="filters"></div>
+    <svg id="map" viewBox="0 0 700 540" width="100%"></svg>
+    <div class="tablewrap"><table id="list"><thead><tr>
+      <th data-k="tid">Source</th><th data-k="n_det">Detections</th><th data-k="n_days">Days</th>
+      <th data-k="resolution">Resolution</th><th data-k="P">TAAP</th><th data-k="C">Count system</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card" id="panel"><h2>Loading source…</h2></section>
+
+  <section class="card full">
+    <h2><span>Observation ledger — what each satellite could see, day by day <span class="badge real">real data</span></span><span class="api" id="apiLedger"></span></h2>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--det)"></i>PASS — detected</span>
+      <span><i class="sw" style="background:var(--act)"></i>PASS — nothing here, region active</span>
+      <span><i class="sw" style="background:var(--quiet)"></i>PASS — nothing anywhere nearby (cloud <b>or</b> regional stand-down)</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--ink) 0 2px,var(--nopass) 2px 5px)"></i>NO PASS — satellite could not look</span>
+    </div>
+    <div class="row" id="zoom"></div>
+    <svg id="bands" width="100%" height="230"></svg>
+    <div class="note" id="ledgerPost"></div>
+  </section>
+
+  <section class="card full">
+    <h2><span>Persistent or changing? Monthly verdicts computed live — TAAP vs a count-based system</span><span class="api" id="apiVerdicts"></span></h2>
+    <svg id="strip" width="100%" height="210"></svg>
+    <p class="note">Same rule for both: <b>CHANGED</b> = activity at least halved (last 30 days vs the 90 before). TAAP measures activity as
+      P(detected | a satellite passed) with a 90% credible interval, and says <b>UNCERTAIN</b> below 0.5 orbital coverage. Click a month to inspect it.</p>
+  </section>
+
+  <section class="card full">
+    <h2><span>Run the pipeline — computed on the server now, from the frozen real snapshot</span><a href="/docs" target="_blank">API docs ↗</a></h2>
+    <div class="grid2">
+      <div>
+        <div class="qt">Replay: raw detections → objects → lifecycle → resolution</div>
+        <div class="note">Re-runs association on every real detection within the radius of the lead source and checks the result against the frozen snapshot.</div>
+        <div class="row" style="margin-top:6px"><select id="radius"><option>25</option><option selected>50</option></select> km
+          <button class="act" id="btnReplay">Run replay</button></div>
+        <div class="out" id="replayOut">—</div>
+      </div>
+      <div>
+        <div class="qt">Ingest: a raw FIRMS CSV through the real normaliser</div>
+        <div class="note">Bad fields are nulled and kept; unplaceable rows are quarantined with a reason; re-ingesting a file adds zero rows.</div>
+        <div class="row" style="margin-top:6px" id="ingestBtns"></div>
+        <div class="out" id="ingestOut">—</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card full">
+    <h2>Evidence behind the claims</h2>
+    <div style="overflow-x:auto"><table id="evidence"></table></div>
+  </section>
+</main>
+<footer>Data: NASA FIRMS (VIIRS SNPP / NOAA-20 / NOAA-21, MODIS Terra / Aqua), frozen snapshot of the real pull. Reference: GIHS V3.0 (CC-BY-4.0), WRI Global Power Plant Database.
+  No classifier is trained: no cause category and no classification confidence are produced. Facility names are not asserted.</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (x, d = 2) => x == null ? "—" : Number(x).toFixed(d);
+const pct = x => x == null ? "—" : (100 * x).toFixed(0) + "%";
+async function api(path, opts) {
+  const t0 = performance.now(); const r = await fetch(path, opts);
+  if (!r.ok) throw new Error(`${path}: ${r.status} ${await r.text()}`);
+  const j = await r.json(); j._ms = performance.now() - t0; return j;
+}
+let META, SRC = [], DENS, sel, asOf = "2026-05-31", filt = "ALL", sortK = "n_det", sortDir = -1, zoom = "outage", PROFILE, VERD, THETA;
+
+async function boot() {
+  const [m, h, d] = await Promise.all([api("/api/meta"), api("/api/health"), api("/api/density")]);
+  META = m; DENS = d; sel = m.snapshot.lead_source;
+  const i = m.snapshot.integrity;
+  $("#status").innerHTML = `<span class="badge live">service live</span>
+    <span class="badge">snapshot <b>${m.snapshot.dir}</b> · ${i.ok ? `${i.files} files SHA-256 verified` : "INTEGRITY FAILED: " + i.mismatched.join(", ")}</span>
+    <span class="badge real">${m.snapshot.counts.detections_total_in_pull.toLocaleString()} real detections · ${m.first_day} → ${m.last_day}</span>
+    <span class="badge">${m.snapshot.counts.sources} persistent sources · ${m.n_discrete} attributable</span>
+    <a class="badge" href="/docs" target="_blank">OpenAPI docs</a>`;
+  drawFilters(); drawZoom(); drawIngestButtons(); await loadSources(); await select(sel);
+  const ev = await api("/api/evidence");
+  $("#evidence").innerHTML = `<tr><th>Claim</th><th>TAAP</th><th>Activity-based (circular)</th><th>Count system</th><th>Status</th></tr>` +
+    ev.rows.map(r => `<tr><td>${r.claim}</td><td>${r.P}</td><td>${r.M}</td><td>${r.C}</td><td><span class="badge ${r.status.startsWith("REAL") ? "real" : "syn"}">${r.status}</span></td></tr>`).join("");
+}
+
+async function loadSources() {
+  const r = await api(`/api/sources?as_of=${asOf}`);
+  SRC = r.sources;
+  $("#apiSources").textContent = `GET /api/sources?as_of=${r.as_of} · ${r.n} verdicts computed in ${r.compute_ms.toFixed(0)} ms`;
+  drawMap(); drawList();
+}
+
+// ---------------- map
+function drawMap() {
+  const svg = $("#map"); svg.innerHTML = "";
+  const [w, s, e, n] = META.aoi.bbox, W = 700, H = 540, pad = 26;
+  const k = Math.cos((s + n) / 2 * Math.PI / 180), sc = Math.min((W - 2 * pad) / ((e - w) * k), (H - 2 * pad) / (n - s));
+  const X = lon => pad + (lon - w) * k * sc, Y = lat => H - pad - (lat - s) * sc, cs = DENS.step * sc;
+  const maxd = Math.log1p(Math.max(...DENS.cells.map(c => c[2])));
+  // density as ONE raster image (no seams): one canvas pixel per 0.05-degree cell
+  const nc = Math.round((e - w) / DENS.step), nr = Math.round((n - s) / DENS.step);
+  const cv = document.createElement("canvas"); cv.width = nc; cv.height = nr;
+  const cx = cv.getContext("2d"), img = cx.createImageData(nc, nr), ink = css("--ink").match(/\w\w/g).map(h => parseInt(h, 16));
+  for (const [r, c, v] of DENS.cells) { if (r < 0 || r >= nr || c < 0 || c >= nc) continue; const i = ((nr - 1 - r) * nc + c) * 4;
+    img.data.set([...ink, Math.round(255 * (0.03 + 0.5 * Math.pow(Math.log1p(v) / maxd, 1.6)))], i); }
+  cx.putImageData(img, 0, 0);
+  el("image", { href: cv.toDataURL(), x: X(w), y: Y(n), width: X(e) - X(w), height: Y(s) - Y(n), preserveAspectRatio: "none", style: "image-rendering:pixelated" }, svg);
+  el("rect", { x: X(w), y: Y(n), width: X(e) - X(w), height: Y(s) - Y(n), fill: "none", stroke: css("--line") }, svg);
+  for (let lon = Math.ceil(w); lon <= e; lon++) el("text", { x: X(lon), y: H - 6, "text-anchor": "middle" }, svg).textContent = lon + "°E";
+  for (let lat = Math.ceil(s); lat <= n; lat++) el("text", { x: 2, y: Y(lat) + 4 }, svg).textContent = lat + "°N";
+  const col = { DISCRETE: css("--discrete"), COMPLEX: css("--complex"), AMBIGUOUS: css("--ambig") };
+  for (const o of SRC) {
+    if (filt !== "ALL" && o.resolution !== filt) continue;
+    const c = el("circle", { cx: X(o.lon), cy: Y(o.lat), r: 2.5 + Math.sqrt(o.n_det) / 9, fill: col[o.resolution], "fill-opacity": .8, stroke: "#fff", "stroke-width": .6, style: "cursor:pointer" }, svg);
+    el("title", {}, c).textContent = `${o.tid} · ${o.resolution} · ${o.n_det} detections`;
+    c.onclick = () => select(o.id);
+  }
+  const o = SRC.find(x => x.id === sel); if (!o) return;
+  el("circle", { cx: X(o.lon), cy: Y(o.lat), r: 14, fill: "none", stroke: css("--accent"), "stroke-width": 3 }, svg);
+  el("text", { x: X(o.lon) + 18, y: Y(o.lat) + 4, style: `fill:${css("--ink")};font-weight:600;font-size:13px` }, svg).textContent = o.tid;
+}
+function drawFilters() {
+  const f = $("#filters"); f.innerHTML = "";
+  for (const [k, lab] of [["ALL", "All"], ["DISCRETE", "Discrete"], ["COMPLEX", "Complex"], ["AMBIGUOUS", "Ambiguous"]]) {
+    const b = document.createElement("button"); b.textContent = lab; if (filt === k) b.className = "on";
+    b.onclick = () => { filt = k; drawFilters(); drawMap(); drawList(); }; f.appendChild(b);
+  }
+}
+function drawList() {
+  const rows = SRC.filter(o => filt === "ALL" || o.resolution === filt).slice().sort((a, b) => ((a[sortK] ?? "") > (b[sortK] ?? "") ? 1 : -1) * sortDir);
+  $("#list tbody").innerHTML = rows.map(o => `<tr data-id="${o.id}" class="${o.id === sel ? "sel" : ""}"><td><b>${o.tid}</b></td><td>${o.n_det}</td><td>${o.n_days}</td>
+    <td><span class="pill ${o.resolution}">${o.resolution}</span></td><td>${o.P ? `<span class="pill ${o.P}">${o.P}</span>` : "—"}</td><td>${o.C ? `<span class="pill ${o.C}">${o.C}</span>` : "—"}</td></tr>`).join("");
+  $("#list tbody").querySelectorAll("tr").forEach(tr => tr.onclick = () => select(+tr.dataset.id));
+}
+$("#list thead").querySelectorAll("th").forEach(th => th.onclick = () => { const k = th.dataset.k; sortDir = sortK === k ? -sortDir : -1; sortK = k; drawList(); });
+
+// ---------------- selection
+async function select(id) {
+  sel = id; drawMap(); drawList();
+  const [p, v, t] = await Promise.all([api(`/api/sources/${id}`), api(`/api/sources/${id}/verdicts`), api(`/api/sources/${id}/theta`)]);
+  PROFILE = p; VERD = v; THETA = t;
+  $("#apiVerdicts").textContent = `GET /api/sources/${id}/verdicts · ${v._ms.toFixed(0)} ms`;
+  if (!VERD.verdicts.some(x => x.end === asOf) && VERD.verdicts.length) asOf = VERD.verdicts[VERD.verdicts.length - 1].end;
+  drawPanel(); drawStrip(); drawBands();
+}
+function curV() { return VERD.verdicts.find(v => v.end === asOf); }
+
+// ---------------- the seven analyst questions
+function nextStep(p, v) {
+  if (!v) return "Not enough history for a verdict yet (needs 120 days).";
+  if (v.P === "UNCERTAIN") return "Satellites could not look often enough in this window. Do not treat silence as a shutdown; wait for more passes.";
+  if (v.P === "CHANGED" && v.quiet_share != null && v.quiet_share >= .5) return "Activity drop, but most empty passes saw nothing anywhere nearby (cloud or regional stand-down). Check imagery or weather before acting.";
+  if (v.P === "CHANGED") return "Activity drop observed while satellites were passing and the region was visibly active. Review this site for a status change (shutdown, maintenance).";
+  if (p.lifecycle.attribution_excluded) return "Stable. Treat as a thermal complex: the sensor cannot separate facilities here, so do not attribute changes to one plant.";
+  return "Stable and attributable. No action; continue monitoring.";
+}
+const q = (n, title, html) => `<div class="q"><div class="qn">${n}</div><div><div class="qt">${title}</div>${html}</div></div>`;
+function drawPanel() {
+  const p = PROFILE, v = curV(), L = p.lifecycle, O = p.observations, th = v && THETA.months.find(m => m.month === v.end.slice(0, 7));
+  const promo = L.event_since && L.event_since < L.source_since ? `first flagged as a short event on ${L.event_since}, promoted to a` : "became a";
+  const opts = VERD.verdicts.map(x => `<option ${x.end === asOf ? "selected" : ""}>${x.end}</option>`).join("");
+  $("#panel").innerHTML = `<h2><span>Source ${p.tid}</span><span class="row">as of <select id="asof">${opts}</select></span></h2>` +
+    q(1, "Where is it?", `<div class="kv"><span>Centroid</span><span>${fmt(p.lat, 4)}°N, ${fmt(p.lon, 4)}°E (precision-weighted mean of detections)</span>
+      <span>H3 cell (r8)</span><span class="mono">${p.h3_r8}</span><span>Pixel size</span><span>${fmt(p.footprint_km2, 3)} km² median footprint</span></div>
+      <div class="note">A location, not a facility name: naming a plant is an attribution claim.</div>`) +
+    q(2, "What observations support it?", `<div class="kv"><span>Detections</span><span><b>${O.n_detections.toLocaleString()}</b> on ${O.n_days} distinct days · ${O.satellites.join(", ")}</span>
+      <span>Seen</span><span>${O.first_seen} → ${O.last_seen}</span><span>At night</span><span>${pct(O.night_share)}</span>
+      <span>Median FRP</span><span>${fmt(O.median_frp_mw, 1)} MW</span><span>Co-detected by another satellite ≤ 60 min</span><span>${pct(O.co_detected_within_60min_share)} <span class="note">(co-detection, not independent confirmation)</span></span></div>${spark(O.monthly)}`) +
+    q(3, "Is it persistent or changing?", `<div>Lifecycle: <b>${L.state}</b> — ${promo} persistent source on ${L.source_since}.</div>
+      <div style="margin-top:4px">30 days to <b>${v ? v.end : "—"}</b>: TAAP ${v ? `<span class="pill ${v.P}">${v.P}</span>` : "—"} &nbsp; count system ${v ? `<span class="pill ${v.C}">${v.C}</span>` : "—"}</div>
+      ${v && v.coverage < .95 ? `<div class="note"><b>Orbital coverage ${pct(v.coverage)}:</b> some scheduled passes did not happen. TAAP estimates activity from the passes that did; a count system just sees fewer detections.</div>` : ""}
+      <div class="note">P(activity at least halved) = ${v ? fmt(v.p_drop, 3) : "—"} (CHANGED needs ≥ 0.95). Count system: ${v ? v.count_current_30d : "—"} detections in 30 days vs ${v ? v.count_baseline_90d : "—"} in the prior 90.</div>`) +
+    q(4, "What context exists?", `<div class="kv"><span>Nearest GIHS industrial heat source</span><span>${p.context.nearest_gihs_km == null ? "unavailable" : p.context.nearest_gihs_km + " km" + (p.context.nearest_gihs_km <= 1 ? " — <b>listed</b>" : "")}</span>
+      <span>Nearest WRI combustion power plant</span><span>${p.context.nearest_wri_combustion_plant_km ?? "—"} km</span>
+      <span>Cause category</span><span><b>not assigned</b> — ${p.context.cause_note.replace("not assigned — ", "")}</span></div>
+      <div class="note">Proximity to a catalogue entry is circumstantial, not physical evidence of cause.</div>`) +
+    q(5, "Why this state?", `<div class="kv">${p.rule_trace.map(r => `<span>${r.pass ? '<b class="ok">✓</b>' : '<b class="no">✗</b>'} ${r.rule}</span><span>${typeof r.value === "number" ? fmt(r.value, r.value > 10 ? 0 : 3) : r.value}</span>`).join("")}</div>
+      <div style="margin-top:4px">Resolution <span class="pill ${L.resolution}">${L.resolution}</span> ${L.attribution_excluded ? "— facility-level attribution <b>not</b> supported" : "— eligible for facility-level attribution"}</div>
+      <div class="note">Re-computed on the server from ${O.n_detections} detections in ${p.recomputed.ms.toFixed(0)} ms · ${p.recomputed.matches_frozen_snapshot ? "matches the frozen snapshot ✓" : "DIFFERS from the frozen snapshot"}</div>`) +
+    q(6, "How is uncertainty shown?", `<div class="kv"><span>P(detected | pass), ${v ? v.end.slice(0, 7) : ""}</span><span>${th ? `<b>${fmt(th.theta, 2)}</b> (90% interval ${fmt(th.lo, 2)}–${fmt(th.hi, 2)})` : "—"}</span>
+      <span>Orbital coverage, last 30 days</span><span>${v ? pct(v.coverage) : "—"} of scheduled passes happened</span>
+      <span>Empty passes with nothing nearby</span><span>${v ? pct(v.quiet_share) : "—"} — cloud <b>or</b> regional stand-down, unresolved</span></div>
+      <div class="note">Missed passes (NO PASS) are excluded from the estimate: "we did not look" is never "nothing was there".</div>`) +
+    q(7, "What should the analyst do next?", `<div class="next">${nextStep(p, v)}</div><div class="note">Rule-based guidance from the ledger and resolution class, not a model output.</div>`);
+  $("#asof").onchange = e => setAsOf(e.target.value);
+}
+async function setAsOf(d) { asOf = d; drawPanel(); drawStrip(); await loadSources(); }
+function spark(monthly) {
+  const ms = Object.keys(monthly).sort(), mx = Math.max(...Object.values(monthly)), W = 360, H = 42, bw = W / ms.length;
+  return `<svg width="${W}" height="${H}" style="margin-top:6px">${ms.map((m, i) => { const h = monthly[m] / mx * (H - 12); return `<rect x="${i * bw}" y="${H - 12 - h}" width="${bw - 1}" height="${h}" fill="${css("--det")}"><title>${m}: ${monthly[m]}</title></rect>`; }).join("")}
+    <text x="0" y="${H}">${ms[0]}</text><text x="${W}" y="${H}" text-anchor="end">${ms[ms.length - 1]}</text></svg><div class="note">Detections per month; the monsoon dip is weather, not the source.</div>`;
+}
+
+// ---------------- ledger
+function drawZoom() {
+  const z = $("#zoom"); z.innerHTML = "";
+  for (const [k, lab] of [["outage", "Mar–Jul 2026 (SNPP outage)"], ["year", "Last 12 months"], ["all", "Full record"]]) {
+    const b = document.createElement("button"); b.textContent = lab; if (zoom === k) b.className = "on"; b.onclick = () => { zoom = k; drawZoom(); drawBands(); }; z.appendChild(b);
+  }
+}
+async function drawBands() {
+  const [start, end] = zoom === "outage" ? ["2026-03-15", "2026-07-15"] : zoom === "year" ? [shift(META.last_day, -364), META.last_day] : [META.first_day, META.last_day];
+  const L = await api(`/api/sources/${sel}/ledger?start=${start}&end=${end}`);
+  $("#apiLedger").textContent = `GET /api/sources/${sel}/ledger · ${L._ms.toFixed(0)} ms`;
+  const svg = $("#bands"); svg.innerHTML = ""; const W = svg.clientWidth || 1200, left = 70, top = 16, rh = 34, n = L.days.length, cw = (W - left - 10) / n;
+  const fill = { PASS_DETECTED: css("--det"), PASS_NO_DETECTION_ACTIVE: css("--act"), PASS_NO_DETECTION_QUIET: css("--quiet") };
+  const pat = el("pattern", { id: "hatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, el("defs", {}, svg));
+  el("rect", { width: 6, height: 6, fill: css("--nopass"), "fill-opacity": .35 }, pat); el("rect", { width: 3, height: 6, fill: css("--ink"), "fill-opacity": .55 }, pat);
+  const [o0, o1] = META.outage.map(d => L.days.indexOf(d));
+  META.satellites.forEach((s, i) => {
+    const y = top + i * rh;
+    el("text", { x: left - 8, y: y + rh / 2 + 4, "text-anchor": "end", style: `fill:${css("--ink")};font-weight:600` }, svg).textContent = s + (META.viirs.includes(s) ? "" : "*");
+    L.bands[s].forEach((st, d) => { if (st === "NONE") return; el("rect", { x: left + d * cw, y: y + 4, width: Math.max(cw - .2, .8), height: rh - 8, fill: st === "NO_PASS" ? "url(#hatch)" : fill[st] }, svg); });
+  });
+  if (o0 >= 0 && o1 >= 0) {
+    const si = META.satellites.indexOf("SNPP"), x0 = left + o0 * cw, x1 = left + (o1 + 1) * cw, y = top + si * rh;
+    el("rect", { x: x0, y: 2, width: x1 - x0, height: top + META.satellites.length * rh - 2, fill: css("--ink"), "fill-opacity": .05 }, svg);
+    el("text", { x: x0 + 4, y: 11 }, svg).textContent = "SNPP outage (real)";
+    el("rect", { x: x0, y: y + 2, width: x1 - x0, height: rh - 4, fill: "none", stroke: css("--ink"), "stroke-width": 1.5, rx: 3 }, svg);
+    el("text", { x: (x0 + x1) / 2, y: y + rh / 2 + 4, "text-anchor": "middle", style: `fill:${css("--ink")};font-weight:700;font-size:12px;paint-order:stroke;stroke:${css("--panel")};stroke-width:4px` }, svg)
+      .textContent = (x1 - x0) > 330 ? `NO PASS — SNPP out of service ${o1 - o0 + 1} days (not a shutdown)` : "NO PASS — SNPP offline";
+  }
+  const ty = top + META.satellites.length * rh + 14;
+  L.days.forEach((d, i) => { if (d.slice(8) === "01" && (zoom !== "all" || ["01", "07"].includes(d.slice(5, 7)))) el("text", { x: left + i * cw, y: ty }, svg).textContent = d.slice(0, 7); });
+  svg.setAttribute("height", ty + 6);
+  const P = L.posterior;
+  $("#ledgerPost").innerHTML = P ? `Over this window (computed now): P(detected | pass) = <b>${fmt(P.theta_mean, 3)}</b> (90% interval ${fmt(P.theta_lo, 3)}–${fmt(P.theta_hi, 3)}), from ${P.n_observed} passes;
+    ${P.n_unobserved} NO-PASS slots excluded · coverage ${pct(P.coverage)}. VIIRS rows: orbital pass schedule rebuilt from the data (16-day repeat). *MODIS: lower tier, drifting orbits, down-weighted.` : "";
+}
+const shift = (d, k) => new Date(new Date(d + "T00:00:00Z").getTime() + k * 864e5).toISOString().slice(0, 10);
+
+// ---------------- verdict strip
+function drawStrip() {
+  const svg = $("#strip"); svg.innerHTML = ""; const vs = VERD.verdicts, W = svg.clientWidth || 1200, left = 120, cw = (W - left - 10) / Math.max(vs.length, 1);
+  const vc = { STABLE: css("--stable"), CHANGED: css("--changed"), UNCERTAIN: css("--uncertain") };
+  [["TAAP", "P", 8], ["Count system", "C", 36]].forEach(([lab, k, y]) => {
+    el("text", { x: left - 8, y: y + 16, "text-anchor": "end", style: `fill:${css("--ink")};font-weight:600` }, svg).textContent = lab;
+    vs.forEach((v, i) => { const on = v.end === asOf; const r = el("rect", { x: left + i * cw, y, width: cw - 2, height: 24, fill: vc[v[k]], opacity: on ? 1 : .6, stroke: on ? css("--ink") : "none", "stroke-width": 2, style: "cursor:pointer" }, svg);
+      el("title", {}, r).textContent = `${v.end}: ${v[k]}`; r.onclick = () => setAsOf(v.end); });
+  });
+  const y0 = 72, h = 110, Y = t => y0 + h - t * h, idx = m => vs.findIndex(v => v.end.slice(0, 7) === m), th = THETA.months.filter(t => idx(t.month) >= 0);
+  el("text", { x: left - 8, y: y0 + h / 2, "text-anchor": "end", style: `fill:${css("--ink")};font-weight:600` }, svg).textContent = "P(detect | pass)";
+  [0, .5, 1].forEach(g => { el("line", { x1: left, x2: W - 10, y1: Y(g), y2: Y(g), stroke: css("--soft") }, svg); el("text", { x: left - 8, y: Y(g) + 4, "text-anchor": "end" }, svg).textContent = g; });
+  const X = t => left + idx(t.month) * cw + cw / 2;
+  if (th.length) {
+    el("path", { d: "M" + th.map(t => `${X(t)} ${Y(t.hi)}`).join("L") + "L" + th.slice().reverse().map(t => `${X(t)} ${Y(t.lo)}`).join("L") + "Z", fill: css("--det"), "fill-opacity": .15 }, svg);
+    el("path", { d: "M" + th.map(t => `${X(t)} ${Y(t.theta)}`).join("L"), fill: "none", stroke: css("--det"), "stroke-width": 2 }, svg);
+  }
+  vs.forEach((v, i) => { if (i % 2 === 0) el("text", { x: left + i * cw, y: y0 + h + 16 }, svg).textContent = v.end.slice(0, 7); });
+  svg.setAttribute("height", y0 + h + 22);
+}
+
+// ---------------- pipeline: replay and ingest (real server-side computation)
+$("#btnReplay").onclick = async () => {
+  const b = $("#btnReplay"); b.disabled = true; $("#replayOut").textContent = "running association on the server…";
+  try {
+    const r = await api(`/api/pipeline/replay?radius_km=${$("#radius").value}`, { method: "POST" });
+    const T = r.timing, st = Object.entries(r.states).map(([k, v]) => `${k} ${v}`).join(" · ");
+    $("#replayOut").innerHTML = `<b>${r.detections_in.toLocaleString()}</b> raw detections → <b>${r.objects_out.toLocaleString()}</b> objects (${st})<br>
+      associate ${T.associate_ms.toFixed(0)} ms · lifecycle ${T.lifecycle_ms.toFixed(0)} ms · resolution ${T.resolution_ms.toFixed(0)} ms · round trip ${r._ms.toFixed(0)} ms
+      <table style="margin-top:6px"><tr><th>Replayed SOURCE</th><th>Detections</th><th>Resolution</th><th>Frozen snapshot object</th><th>Overlap (Jaccard)</th></tr>
+      ${r.sources.slice(0, 8).map(s => `<tr${s.frozen_tid === r.lead ? ' style="font-weight:600"' : ""}><td>#${s.replay_object}</td><td>${s.n_det}</td><td><span class="pill ${s.resolution}">${s.resolution}</span></td><td>${s.frozen_tid ?? "—"}</td><td>${fmt(s.jaccard_vs_frozen, 3)}</td></tr>`).join("")}</table>
+      <div class="note">${r.note}</div>`;
+  } catch (e) { $("#replayOut").textContent = e.message; }
+  b.disabled = false;
+};
+async function drawIngestButtons() {
+  const f = await api("/api/ingest/files"), box = $("#ingestBtns"); box.innerHTML = "";
+  f.files.forEach(x => { const b = document.createElement("button"); b.textContent = (x.synthetic ? "⚠ SYNTHETIC corrupted copy" : x.name.replace(/_\d{8}_5d\.csv/, "")) ; b.title = x.name;
+    b.onclick = async () => { b.disabled = true; try { const r = await api(`/api/ingest?file=${encodeURIComponent(x.name)}`, { method: "POST" }); showIngest(r); } catch (e) { $("#ingestOut").textContent = e.message; } b.disabled = false; }; box.appendChild(b); });
+  const rs = document.createElement("button"); rs.textContent = "reset"; rs.onclick = async () => { await api("/api/ingest/reset", { method: "POST" }); $("#ingestOut").textContent = "session cleared"; }; box.appendChild(rs);
+}
+function showIngest(r) {
+  const qr = Object.entries(r.quarantine_reasons).map(([k, v]) => `${k.replace(/;$/, "")} ×${v}`).join(", ") || "none";
+  const nf = Object.entries(r.fields_nulled_row_kept).map(([k, v]) => `${k} ×${v}`).join(", ") || "none";
+  $("#ingestOut").innerHTML = `${r.synthetic ? '<span class="badge syn">SYNTHETIC test file</span> ' : '<span class="badge real">real FIRMS chunk</span> '}<span class="mono">${r.file}</span><br>
+    read <b>${r.rows_read}</b> · valid <b>${r.valid}</b> · quarantined <b>${r.quarantined}</b> (${qr})<br>
+    fields nulled, row kept: ${nf}<br>new rows <b>${r.new_rows}</b> · duplicates skipped <b>${r.duplicates_skipped}</b> · session total ${r.session_total} · ${r.ms.toFixed(0)} ms`;
+}
+
+window.addEventListener("resize", () => { if (VERD) { drawStrip(); drawBands(); } });
+boot().catch(e => { $("#status").innerHTML = `<span class="badge syn">service error: ${e.message}</span>`; });
+</script>
+</body>
+</html>

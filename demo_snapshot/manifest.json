@@ -1,0 +1,55 @@
+{
+ "created_utc": "2026-09-29T17:23:46+00:00",
+ "description": "Frozen snapshot of the REAL TAAP processed data (NASA FIRMS, Odisha bbox, 2024-09-01 to 2026-08-30). Only raw/SYNTHETIC_* is synthetic.",
+ "lead_source": 71,
+ "region_km": 50,
+ "counts": {
+  "detections_total_in_pull": 729070,
+  "objects_total": 55323,
+  "sources": 303,
+  "source_detections": 227698,
+  "region_detections": 19196
+ },
+ "files": {
+  "config.yaml": {
+   "bytes": 4802,
+   "sha256": "f1573cdd9dc2119b487775bfbaf79e946ff4d29d5cf62fb1e68bce3d5a959019"
+  },
+  "density.parquet": {
+   "bytes": 17050,
+   "sha256": "6d745cf9af83cce7c5427f783f9a2b6379d2d9d508b253087f7617f1cf0e7df7"
+  },
+  "evidence.json": {
+   "bytes": 1124,
+   "sha256": "2058ffc79e677a7e4570c2ef0e40c41e44d3af1e8b384c41cbc0918f8ac31fe3"
+  },
+  "ledger.parquet": {
+   "bytes": 1648719,
+   "sha256": "0c1ca6b0199b874881c79a77ec35a47eabcfb1326f1ff245714c2c627bf36fbb"
+  },
+  "raw/SYNTHETIC_corrupted_VIIRS_NOAA20_SP_20260424_5d.csv": {
+   "bytes": 2893,
+   "sha256": "e5460f268e221e236ed023210a594c67bce7bf243f522d4d3afc4b8268e1aea9"
+  },
+  "raw/VIIRS_NOAA20_SP_20260424_5d.csv": {
+   "bytes": 241329,
+   "sha256": "b512774c7a98d8aea3735c5734ba32a8f9c6cd16a4e69d14c5d82bd1a04c6e84"
+  },
+  "raw/VIIRS_SNPP_SP_20260424_5d.csv": {
+   "bytes": 210985,
+   "sha256": "fa27cc76042351418117a3ea9566bea61adc99652ec5a4164c50aabc2bd57ad2"
+  },
+  "region_detections.parquet": {
+   "bytes": 777665,
+   "sha256": "a9e32f563159a581206572e984648ffe014d9e10d441b5d89736f51226d6ced2"
+  },
+  "source_detections.parquet": {
+   "bytes": 8837575,
+   "sha256": "2689880cc059b700c0d777ac83ee143abff80bf23188fbdcf64e7cb277180ae5"
+  },
+  "sources.parquet": {
+   "bytes": 40768,
+   "sha256": "d7f2aef44cf882f8f465f9ab7855822b527d56f835a96ab9f031b2a19063db3e"
+  }
+ }
+}

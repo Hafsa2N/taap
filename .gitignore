@@ -1,0 +1,17 @@
+# secrets
+.env
+
+# environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tmp
+
+# data: never committed; tracked by data/MANIFEST.csv (file list + SHA-256)
+data/*
+!data/MANIFEST.csv
+
+
+# local tooling
+.claude/

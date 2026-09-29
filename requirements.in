@@ -1,0 +1,17 @@
+# Top-level dependencies. Exact tested versions are pinned in requirements.txt.
+numpy
+pandas>=2.0
+pyarrow
+requests
+pyyaml
+python-dotenv
+h3>=4.0
+scipy            # Beta posteriors (ledger, Experiment A, demo)
+matplotlib       # ledger timeline figures
+shapely          # GIHS polygon centroids, kiln baseline
+pyshp            # reading the GIHS shapefile
+rasterio         # scripts/kiln_check.py (WorldCover windows) — optional, only for the kiln check
+fastapi          # the TAAP service (src/api)
+uvicorn[standard] # ASGI server for scripts/serve.py
+httpx            # FastAPI TestClient (tests/test_api.py)
+pytest

@@ -1,0 +1,33 @@
+{
+ "source": "docs/experiments/exp_a.md (protocol docs/protocol_exp_a.md, locked)",
+ "rows": [
+  {
+   "claim": "False CHANGED when one satellite is removed from a window",
+   "P": "0.000–0.006",
+   "M": "0.002–0.007",
+   "C": "0.022–0.140",
+   "status": "SYNTHETIC injection on real data"
+  },
+  {
+   "claim": "Catches a source whose own detections vanish for 30 days",
+   "P": "0.55–0.69",
+   "M": "0.39–0.74",
+   "C": "1.00 (automatic: count goes to zero)",
+   "status": "SYNTHETIC injection on real data"
+  },
+  {
+   "claim": "Share of sources flagged CHANGED per window, no manipulation",
+   "P": "dry 0.036 · transition 0.062 · monsoon 0.141",
+   "M": "≈0.05, UNCERTAIN on 0.37 of monsoon windows (circular)",
+   "C": "dry 0.181 · transition 0.328 · monsoon 0.399",
+   "status": "REAL data — rates, not error rates (no ground truth)"
+  },
+  {
+   "claim": "Real SNPP outage 2026-04-28 → 06-02 as evidence",
+   "P": "—",
+   "M": "—",
+   "C": "—",
+   "status": "NOT CLAIMED — pre-registered validity check failed (2025 check: P 0.074, M 0.015, C 0.052)"
+  }
+ ]
+}

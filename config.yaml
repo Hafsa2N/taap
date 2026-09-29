@@ -1,0 +1,102 @@
+# TAAP configuration. Every threshold lives here — no magic numbers in code.
+
+aoi:
+  name: odisha
+  bbox: [81.3, 17.8, 87.5, 22.6]   # West, South, East, North — VERIFY ON A MAP BEFORE FETCHING
+
+dates:
+  start: "2024-09-01"
+  end:   "2026-08-31"               # >= 330 days required by the audit gate
+
+firms:
+  base_url: "https://firms.modaps.eosdis.nasa.gov"
+  max_day_range: 5                  # API limit, verified from FIRMS docs 2026-09-28 ("1 .. 5")
+  request_sleep_s: 0.5              # key limit is 5000 transactions / 10 min
+  retries: 3
+  timeout_s: 120
+  # One entry per sensor family. SP = science-quality (standard) product,
+  # NRT = near-real-time. SP is used where available, NRT fills the tail.
+  # NOAA-21 has no SP source on the area API (verified 2026-09-28).
+  # MODIS_SP / MODIS_NRT each contain BOTH Terra and Aqua.
+  families:
+    VIIRS_SNPP:   {sp: VIIRS_SNPP_SP,   nrt: VIIRS_SNPP_NRT}
+    VIIRS_NOAA20: {sp: VIIRS_NOAA20_SP, nrt: VIIRS_NOAA20_NRT}
+    VIIRS_NOAA21: {sp: null,            nrt: VIIRS_NOAA21_NRT}
+    MODIS:        {sp: MODIS_SP,        nrt: MODIS_NRT}
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  quarantine: data/quarantine
+  manifest: data/MANIFEST.csv
+  availability: data/availability.csv
+  audit_note: docs/audit_note.md
+
+normalise:
+  # Field validity ranges. Out-of-range values are NULLED; the row is kept.
+  bt_min_k: 200.0
+  bt_max_k: 520.0                   # MODIS band 21 saturates far above VIIRS I4
+  frp_min: 0.0
+  frp_max: 20000.0
+  # Saturation / foldover — VIIRS I-band ONLY. Not applied to MODIS.
+  viirs_i4_saturated_k: 360.0
+  viirs_i5_high_k: 320.0
+  viirs_foldover_dbt_k: -20.0
+  # MODIS numeric confidence -> class. (low <30, nominal 30-79, high >=80)
+  modis_conf_nominal_min: 30
+  modis_conf_high_min: 80
+
+corroboration:
+  radius_m: 500
+  window_s: 3600                    # [MEASURED] median inter-satellite gap 22-50 min (VIIRS pairs),
+                                    # 10th pct above 15 min; see docs/audit_note.md. Was 900 (0.23% linked).
+  sweep_min: [15, 30, 45, 60, 90, 120, 180]
+
+audit:
+  min_valid_detections: 5000
+  min_span_days: 330
+  foldover_keep_fraction: 0.0005
+  season_shift_ratio: 2.0
+  type_step_ratio: 2.0              # monthly type share must jump >2x ...
+  type_step_min_abs: 0.005          # ... AND by >0.5 percentage points
+  gap_probe_max_s: 10800            # cross-satellite gap probe window (3 h)
+  # DiD placebo for the SP->NRT switch. Band fixed 2026-09-28 BEFORE seeing the data;
+  # a judgement call, not a validated value.
+  did_placebo_months: ["09", "10", "11", "12"]
+  did_placebo_band: [0.8, 1.25]
+
+association:
+  d_norm_threshold: 3.0             # [PLAN]
+  sweep: [2.0, 2.5, 3.0, 4.0, 5.0]  # [PLAN] Experiment 0
+  grid_m: 1000                      # candidate-search grid; search reaches each detection's own radius
+
+lifecycle:                          # [PLAN] numbers unless marked
+  source_min_days: 20               # distinct detection DAYS (interpretation of "20+ observations")
+  source_min_span_days: 60
+  source_max_drift_m: 250           # [CHOICE, unvalidated] "centroid stable"
+  event_min_dets: 3
+  event_window_h: 72                # [CHOICE, unvalidated] "short window"
+  expire_days: 90
+  event_quiet_days: 7               # TERMINATED only with adequate coverage (Phase 4)
+  source_quiet_days: 180            # RETIRED only with adequate coverage (Phase 4)
+
+resolution:
+  # Both MEASURED from single-source reference objects (GIHS / WRI matches). null = not yet
+  # measured -> every live object is UNCALIBRATED and attribution-excluded.
+  positional_noise_eps: 1.029       # [MEASURED] p90 normalised residual, 32 GIHS-matched SOURCE objects (docs/calibration_eps_x.md); ambiguous iff d2-d1 < 2*eps
+  complex_spread_x: 1.05            # [MEASURED] p95 spread_norm, same 32 objects; above -> COMPLEX
+  ambiguous_frac: 0.2               # [CHOICE, unvalidated] share of ambiguous attachments
+  # CLUSTERED (between-object distance) was removed: co-located sources merge into ONE object at
+  # d_norm < 3, so it could not fire (3 objects of 46,055). See docs/experiments/exp0_association_sweep.md.
+
+regional:                           # [CHOICE, unvalidated] all four
+  active_days: 30
+  persistence_days: 365
+  min_siblings: 5
+  min_dispersion: 0.7
+
+observation:
+  opportunity_radius_km: 150        # [PLAN] MEDIUM tier: pass had a detection within this radius
+  pass_gap_min: 20                  # [MEASURED] AOI passes last <= 3 min; one satellite's passes are hours apart
+  expected_from_months: ["12", "01", "02", "03", "04"]   # dry season, where detection is least coupled to cloud
+  window_days: 30                   # posterior window for monitoring
