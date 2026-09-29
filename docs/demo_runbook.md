@@ -47,8 +47,8 @@ python scripts/make_snapshot.py        # -> demo_snapshot/ (+ manifest.json)
 | 1 | `python -m pytest` | `57 passed` |
 | 2 | `python scripts/serve.py` | `Uvicorn running on http://127.0.0.1:8000` |
 | 3 | open `http://127.0.0.1:8000/api/health` | `"integrity": {"checked": true, "files": 10, "mismatched": [], "ok": true}` |
-| 4 | open `http://127.0.0.1:8000` | status bar: **service live** · *10 files SHA-256 verified*; panel **Source TO-00071**, as of **2026-05-31**: TAAP **STABLE**, count system **CHANGED**; ledger SNPP row shows **NO PASS**; Q5 ends *matches the frozen snapshot ✓* |
-| 5 | *Run the pipeline* → 25 km → **Run replay** | ~9,561 raw detections → ~425 objects; TO-00071 in the table with overlap **1.000** |
-| 6 | *Ingest*: click **reset**, then **VIIRS_NOAA20_SP** twice, then **⚠ SYNTHETIC corrupted copy** | first: new rows **3034**; second: new rows **0**; corrupted: quarantined **15**, new rows **0** |
+| 4 | open `http://127.0.0.1:8000` | top bar: **Service live** · *10 files SHA-256 verified* · As of **2026-05-31**; headline figures *Count system: CHANGED 171 · TAAP: CHANGED 23*; case file **TO-00071**: TAAP **STABLE**, count system **CHANGED**; ledger SNPP row shows **NO PASS**; Q5 ends *matches the frozen snapshot ✓* |
+| 5 | *Operations* → 25 km → **Run replay** | `9,561 raw detections → 425 objects`; 7 sources, all `1.000 exact`, `← lead` on TO-00071 |
+| 6 | *Ingest*: **Reset session**, then **NOAA20_SP** twice, then **Corrupted copy (SYNTHETIC)** | first: new rows **3034**; second: new rows **0**; corrupted: quarantined **15**, new rows **0** |
 
 If any step fails, do not record. See the fallbacks in `docs/demo_script.md`.

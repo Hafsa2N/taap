@@ -81,6 +81,24 @@ src/api      store.py (snapshot loader) · app.py (endpoints) · static/index.ht
 
 Every threshold lives in `config.yaml`, labelled `[PLAN]`, `[MEASURED]` or `[CHOICE, unvalidated]`.
 
+## Tech stack
+
+**Used — everything in the running system:**
+
+| Layer | Technology |
+|---|---|
+| Language | Python 3.11 |
+| Data processing | pandas, NumPy, PyArrow (Parquet) |
+| Geospatial | H3 (object cells), Shapely + pyshp (GIHS polygons), own haversine/grid indexing; rasterio for the optional kiln check |
+| Statistics | SciPy (Beta posteriors), NumPy Monte Carlo for verdicts |
+| Service | FastAPI + Uvicorn, OpenAPI docs at `/docs` |
+| Front end | One HTML page with vanilla JavaScript and SVG, served by the API; no framework, no CDN, no map tiles (works offline) |
+| Storage | A versioned snapshot directory (Parquet + `manifest.json` with SHA-256 per file), verified at start-up |
+| Testing | pytest (57 tests, including API end-to-end on the real snapshot and hash-locked pre-registrations) |
+| Figures | Matplotlib |
+
+**Planned, not built:** a PostGIS database, Docker packaging, a trained classifier (LightGBM) with explanations, context layers (OSM, land cover, forest boundaries), a hand-labelled validation set, user roles, and self-hosted map tiles. None of these are claimed anywhere in the demo.
+
 ## Install
 
 Python **3.11** (geospatial wheels lag on newer versions).

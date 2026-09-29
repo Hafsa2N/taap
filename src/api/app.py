@@ -84,7 +84,7 @@ def get_source(oid: int):
 
 @app.get("/", include_in_schema=False)
 def index():
-    return FileResponse(STATIC / "index.html")
+    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-store"})   # never show a stale UI
 
 
 @app.get("/api/health")

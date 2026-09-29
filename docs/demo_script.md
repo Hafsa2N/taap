@@ -1,6 +1,6 @@
 # Demo script — 3 min 45 s
 
-**Setup:** `python scripts/serve.py`, then a full-screen browser on `http://127.0.0.1:8000`, zoom 90–100%. Before recording, click *reset* in the Ingest box. One tab only, no slides.
+**Setup:** `python scripts/serve.py`, then a full-screen browser on `http://127.0.0.1:8000`, zoom 90–100%. The *As of* selector in the top bar should read **2026-05-31** (the default). Before recording, click **Reset session** in the Ingest panel. One tab only, no slides.
 
 **Rules for what you say:**
 - Every number is computed by the running service from the frozen **real** snapshot. The only synthetic things are the corrupted ingest file and the Experiment A injection rows, and both carry red **SYNTHETIC** badges; say "synthetic" when you show them.
@@ -11,12 +11,15 @@
 
 ### 1. Problem, and it's live · 0:00–0:25
 
-**Show:** the top of the page. Point at the status bar.
+**Show:** the top of the page. Point at the top bar (*Service live*, *10 files SHA-256 verified*), then at the row of headline figures.
 
 **Say:**
 > "India's forest-fire alert system runs on NASA's fire feed, and its 2019 documentation describes masking industrial and mining hotspots out. We work on that discarded signal. This is TAAP running as a service. It's serving a frozen snapshot of 729,000 real detections, every file checksum-verified at start-up, and everything you'll see is computed by the pipeline code on request."
 
-**Expected:** *service live · 10 files SHA-256 verified · 729,070 real detections · 303 persistent sources · 85 attributable*. The header of the map card shows *303 verdicts computed in ~120 ms*.
+**Then say:**
+> "In the 30 days to May 31, a count-based system flags 171 of these sources as changed, and TAAP flags 23. There's no ground truth here, so we don't claim all the difference is errors. But a count system can't tell a season or a satellite outage from a shutdown. Here's why."
+
+**Expected:** headline figures *Real detections 729,070 · Persistent sources 303 · Attributable 85 · Count system: CHANGED 171 · TAAP: CHANGED 23 · TAAP: UNCERTAIN 0*. The map card header shows *303 verdicts in ~120 ms*.
 
 ---
 
@@ -45,7 +48,7 @@
 
 ### 4. What we can't know · 1:50–2:20
 
-**Show:** in the monthly verdict strip, click the **July 2026** cell. Point at questions 6 and 7.
+**Show:** in the monthly verdict strip, click the **July 2026** cell (or pick *2026-07-31* in the top-bar *As of* selector). Point at questions 6 and 7.
 
 **Say:**
 > "July, monsoon. Both systems say CHANGED. But TAAP shows why it isn't sure: 79% of the empty passes saw nothing anywhere nearby. That's cloud or a regional stand-down, and without cloud data we can't tell which. So the next step it recommends isn't 'shutdown', it's 'check imagery before acting'."
@@ -63,17 +66,17 @@
 
 ### 6. The pipeline, running · 2:45–3:25
 
-**Show:** scroll to **Run the pipeline**. Set 25 km and click **Run replay**.
+**Show:** scroll to **Operations**. Set **25 km** and click **Run replay**.
 
 **Say:**
 > "This re-runs the pipeline live: 9,500 raw detections around this source, association into objects, lifecycle, resolution, in under half a second. Every persistent source it finds matches the snapshot exactly, TO-00071 included."
 
-**Then (Ingest box):** click **VIIRS_NOAA20_SP**, click it again, then **⚠ SYNTHETIC corrupted copy**.
+**Then (Ingest panel):** click **NOAA20_SP**, click it again, then **Corrupted copy (SYNTHETIC)**.
 
 **Say:**
 > "Ingest: a real NASA file, 3,034 rows. The same file again adds zero. And a deliberately corrupted copy, which is synthetic, labelled: impossible coordinates and dates are quarantined with a reason, a bad brightness value is nulled but the row kept, and re-delivered pixels are recognised as duplicates."
 
-**Expected:** replay table with overlap **1.000**; ingest *3034 → 0 → quarantined 15, new rows 0*.
+**Expected:** the replay console lists 7 sources, all `1.000 exact`, with `← lead` on TO-00071. Ingest shows *new rows 3034*, then *new rows 0*, then *quarantined 15 … new rows 0*.
 
 ---
 
@@ -94,6 +97,7 @@
 | Page loads but a panel says *service error* | Show `http://127.0.0.1:8000/docs`, run `GET /api/sources/71` and `POST /api/pipeline/replay` from Swagger ("Try it out"). Same computation, raw JSON |
 | Browser trouble altogether | Show `docs/figures/ledger_timeline_armP.png` for scene 3, `docs/experiments/exp_a.md` §2 and §4 for scene 7, and run `python -m pytest tests/test_api.py -v` for the pipeline and ingest claims |
 | Replay slower than expected | Use 25 km (≈ 0.4 s); 50 km takes ≈ 1–2 s |
-| Ingest shows 0 new rows on the first click | The session already holds the file: click **reset** first |
+| Ingest shows 0 new rows on the first click | The session already holds the file: click **Reset session** first |
+| The page looks like an older version | Hard refresh (Ctrl+F5). The server sends `no-store`, so this should not happen |
 | "Which plant is it?" | "We don't name it. That's an attribution claim we haven't validated; the coordinates are on screen." |
 | "How accurate is the classification?" | "There's no classifier yet. What we measure is persistence and observability." |
