@@ -1,5 +1,16 @@
 # TAAP — Thermal Anomaly Attribution Prototype
 
+> **In short:** TAAP uses NASA satellite data to find places in Odisha, India that stay hot for months, such as likely industrial sites, and tracks whether they are still active.
+>
+> **Result:** turned 729,070 satellite detections into 303 persistent heat sources.
+>
+> **Built with:** Python, FastAPI
+
+![Timeline of one heat source across five satellites](docs/figures/ledger_timeline_armP.png)
+
+*One heat source seen by five satellites. Red: heat detected. Beige and blue: no heat detected. Grey stripes: not observed. The shaded area is when the SNPP satellite was out of service, which TAAP treats as missing data, not as the site shutting down.*
+
+
 **India's forest-fire alert system is built on the same NASA satellite feed, and — per the Forest Survey of India's 2019 technical documentation — it masks industrial and mining hotspots *out*.** That industrial signal goes nowhere. TAAP starts from it.
 
 *(The FSI statement is cited from 2019 documentation as referenced in our planning notes. We have not verified current 2026 practice.)*
